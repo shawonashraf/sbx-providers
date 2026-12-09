@@ -11,6 +11,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use url::Url;
 
 const SBX_SETTING_KEY: &str = "model.providers";
 
@@ -378,14 +379,26 @@ fn validate_id(id: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_url(url: &str) -> Result<()> {
-    let rest = url
-        .strip_prefix("http://")
-        .or_else(|| url.strip_prefix("https://"));
-    match rest {
-        Some(host) if !host.trim().is_empty() => Ok(()),
-        _ => bail!("--url must be a valid 'http://' or 'https://' URL"),
+fn validate_url(raw: &str) -> Result<()> {
+    if raw.is_empty() || raw.chars().any(char::is_whitespace) {
+        bail!("--url must be a valid HTTP/HTTPS URL without whitespace");
     }
+    if raw.matches("://").count() > 1 {
+        bail!("--url appears to contain a duplicated scheme ('://'): '{raw}'");
+    }
+
+    let parsed = Url::parse(raw).with_context(|| format!("invalid --url '{raw}'"))?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        bail!(
+            "--url scheme must be 'http' or 'https' (got '{}')",
+            parsed.scheme()
+        );
+    }
+    if parsed.host_str().is_none() {
+        bail!("--url must include a host");
+    }
+
+    Ok(())
 }
 
 fn validate_non_empty(flag: &str, value: &str) -> Result<()> {

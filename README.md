@@ -4,10 +4,37 @@ CRUD CLI for managing Docker Sandboxes (`sbx`) custom model providers (`model.pr
 
 Because `sbx settings set model.providers '<json>'` replaces the entire provider map on every call, `sbx-providers` tracks your providers in `~/.config/.sbx-providers/providers.json` and syncs the full JSON map to `sbx` on every change.
 
+## Prerequisites
+
+- [Rust / Cargo](https://rustup.rs/) (edition 2024)
+- Docker Sandboxes (`sbx`) installed and available on `PATH`
+
 ## Install
 
+From a local clone:
+
 ```bash
+git clone https://github.com/shawonashraf/sbx-providers.git
+cd sbx-providers
 cargo install --path .
+```
+
+Or directly from GitHub:
+
+```bash
+cargo install --git https://github.com/shawonashraf/sbx-providers.git
+```
+
+Make sure `~/.cargo/bin` is on your `PATH`, then verify:
+
+```bash
+sbx-providers --version
+```
+
+To uninstall later:
+
+```bash
+cargo uninstall sbx-providers
 ```
 
 ## Usage

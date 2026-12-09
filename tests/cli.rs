@@ -169,7 +169,42 @@ fn add_rejects_duplicate_id_and_invalid_inputs() {
         &sbx,
     )
     .unwrap_err();
-    assert!(bad_url.to_string().contains("http://"));
+    assert!(bad_url.to_string().contains("http"));
+
+    for malformed in [
+        "https://https://spike.example.com/v1",
+        "http://https://example.com/v1",
+        "https://",
+        "https://:8080/v1",
+        "http://localhost:99999/v1",
+        " https://example.com/v1",
+        "https://exa mple.com/v1",
+        "not-a-url",
+    ] {
+        let add_err = run_cli(
+            &["sbx-providers", "add", "bad", "--url", malformed],
+            &path,
+            &sbx,
+        )
+        .unwrap_err();
+        assert!(
+            add_err.to_string().contains("--url"),
+            "expected --url error on add for '{malformed}', got: {add_err:#}"
+        );
+
+        let update_err = run_cli(
+            &["sbx-providers", "update", "local", "--url", malformed],
+            &path,
+            &sbx,
+        )
+        .unwrap_err();
+        assert!(
+            update_err.to_string().contains("--url"),
+            "expected --url error on update for '{malformed}', got: {update_err:#}"
+        );
+    }
+
+    assert_eq!(sbx.calls().len(), 1);
 
     let empty_id = run_cli(
         &[
