@@ -2,7 +2,9 @@
 
 CRUD CLI for managing Docker Sandboxes (`sbx`) custom model providers (`model.providers`).
 
-Because `sbx settings set model.providers '<json>'` replaces the entire provider map on every call, `sbx-providers` tracks your providers in `~/.config/.sbx-providers/providers.json` and syncs the full JSON map to `sbx` on every change.
+Because `sbx settings set model.providers '<json>'` replaces the entire provider map on every call, `sbx-providers` reads the current map with `sbx settings get model.providers`, applies one change, and writes the full map back. `sbx` is the source of truth.
+
+After each successful change, the tool updates a local cache at `${XDG_CONFIG_HOME:-~/.config}/.sbx-providers/providers.json`. The cache is only a backup; it is never used to overwrite `sbx` and can be deleted safely. If the cache cannot be written, the tool warns you but keeps the successful `sbx` change.
 
 ## Prerequisites
 
@@ -54,9 +56,13 @@ sbx-providers ls --json
 # Show one provider as JSON
 sbx-providers get company
 
-# Update fields on an existing provider (preserves untouched & unknown JSON fields)
+# Update fields on an existing provider (preserves untouched fields)
 sbx-providers update company --wire anthropic --clear-api-key-env
 
 # Remove a provider (runs `sbx settings unset model.providers` when removing the last one)
 sbx-providers rm company
 ```
+
+## Configuration
+
+`XDG_CONFIG_HOME` is respected. The default cache path is `~/.config/.sbx-providers/providers.json` when it is unset.
